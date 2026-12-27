@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Run Public Research Job</h2>
+  <form onsubmit="event.preventDefault(); startResearch(this);" class="form-row">
+    <select name="company_id" required>
+      {% for c in companies %}<option value="{{ c.id }}">{{ c.company_name }}</option>{% endfor %}
+    </select>
+    <select name="depth">
+      <option value="quick">Quick</option>
+      <option value="standard" selected>Standard</option>
+      <option value="deep">Deep</option>
+    </select>
+    <input type="text" name="custom_url" placeholder="Optional public URL (http/https)" style="min-width:240px;">
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+      <input type="checkbox" name="fetch_live_web" checked> Fetch Live Web &amp; RSS
+    </label>
+    <button class="btn" type="submit">Run Research</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Research Activity Center</h2>
+  <table>
+    <thead><tr><th>Job ID</th><th>Company ID</th><th>Mode</th><th>Depth</th><th>Status</th><th>Collected</th><th>Failed</th><th>Duration (s)</th></tr></thead>
+    <tbody>
+      {% for j in jobs %}
+      <tr>
+        <td>#{{ j.id }}</td><td>{{ j.company_id }}</td><td>{{ j.operating_mode }}</td><td>{{ j.depth }}</td>
+        <td><span class="badge">{{ j.status }}</span></td><td>{{ j.sources_collected }}</td><td>{{ j.sources_failed }}</td><td>{{ j.duration_seconds }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function startResearch(form) {
+  const fd = new FormData(form);
+  const url = fd.get("custom_url")?.trim();
+  await apiPost("/api/research/jobs", {
+    company_ids: [Number(fd.get("company_id"))],
+    depth: fd.get("depth"),
+    custom_urls: url ? [url] : [],
+    fetch_live_web: form.fetch_live_web.checked
+  });
+  showToast("Research job completed.");
+  setTimeout(() => location.reload(), 500);
+}
+</script>
+{% endblock %}

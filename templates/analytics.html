@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-4">
+  <div class="card"><div class="kpi-label">Tier A Accounts</div><div class="kpi-value">{{ overview.tier_distribution.A }}</div></div>
+  <div class="card"><div class="kpi-label">Tier B Accounts</div><div class="kpi-value">{{ overview.tier_distribution.B }}</div></div>
+  <div class="card"><div class="kpi-label">Usable Sources</div><div class="kpi-value">{{ research.usable_sources }} / {{ research.total_sources }}</div></div>
+  <div class="card"><div class="kpi-label">Est. Manual Hours Saved</div><div class="kpi-value">{{ overview.estimated_manual_hours_saved }}h</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Research Quality Analytics</h2>
+    <table>
+      <tr><td>Total Sources Collected</td><td>{{ research.total_sources }}</td></tr>
+      <tr><td>Usable Sources</td><td>{{ research.usable_sources }}</td></tr>
+      <tr><td>Duplicate Sources</td><td>{{ research.duplicate_sources }}</td></tr>
+      <tr><td>Extraction Success Rate</td><td>{{ research.extraction_success_rate_pct or 'N/A' }}%</td></tr>
+      <tr><td>Research Failures</td><td>{{ research.research_failures }}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>AI Usage &amp; Cost Analytics</h2>
+    <table>
+      <tr><td>Total AI Requests</td><td>{{ usage.total_requests }}</td></tr>
+      <tr><td>Cache Hits</td><td>{{ usage.cache_hits }}</td></tr>
+      <tr><td>Cache Misses</td><td>{{ usage.cache_misses }}</td></tr>
+      <tr><td>Estimated Cost (USD)</td><td>{{ usage.total_estimated_cost_usd if usage.total_estimated_cost_usd is not none else 'Unknown' }}</td></tr>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="form-row" style="justify-content:space-between;">
+    <form method="get" action="/accounts" class="form-row" style="margin-bottom:0;">
+      <input type="text" name="search" value="{{ search or '' }}" placeholder="Search company or subindustry...">
+      <select name="tier">
+        <option value="">All Tiers</option>
+        <option value="A" {% if tier == 'A' %}selected{% endif %}>Tier A</option>
+        <option value="B" {% if tier == 'B' %}selected{% endif %}>Tier B</option>
+        <option value="C" {% if tier == 'C' %}selected{% endif %}>Tier C</option>
+        <option value="D" {% if tier == 'D' %}selected{% endif %}>Tier D</option>
+      </select>
+      <button class="btn btn-secondary" type="submit">Filter</button>
+    </form>
+    <div class="form-row" style="margin-bottom:0;">
+      <a class="btn btn-secondary" href="/api/accounts/export">Export CSV</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Add Account</h2>
+  <form onsubmit="event.preventDefault(); addAccount(this);" class="form-row">
+    <input type="text" name="company_name" placeholder="Company Name *" required>
+    <input type="text" name="website" placeholder="Website (https://...)">
+    <input type="text" name="subindustry" placeholder="Subindustry">
+    <input type="text" name="headquarters" placeholder="Headquarters">
+    <button class="btn" type="submit">Add Account</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Company</th><th>Subindustry</th><th>HQ</th><th>Score</th><th>Tier</th><th>Confidence</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in accounts %}
+      <tr>
+        <td><a href="/accounts/{{ a.id }}" style="font-weight:600;color:var(--blue);text-decoration:none;">{{ a.company_name }}</a></td>
+        <td>{{ a.subindustry or '-' }}</td>
+        <td>{{ a.headquarters or '-' }}</td>
+        <td>{{ a.latest_score if a.latest_score is not none else '-' }}</td>
+        <td>{% if a.latest_tier %}<span class="badge badge-{{ a.latest_tier|lower }}">Tier {{ a.latest_tier }}</span>{% else %}-{% endif %}</td>
+        <td>{{ a.latest_confidence if a.latest_confidence is not none else '-' }}%</td>
+        <td>{{ a.campaign_status }}</td>
+        <td>
+          <button class="btn btn-secondary btn-sm" onclick="runDemoResearch({{ a.id }})">Research</button>
+          <a class="btn btn-secondary btn-sm" href="/accounts/{{ a.id }}">Open</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function addAccount(form) {
+  const fd = new FormData(form);
+  try {
+    await apiPost("/api/accounts", Object.fromEntries(fd.entries()));
+    showToast("Account created.");
+    setTimeout(() => location.reload(), 500);
+  } catch (e) { showToast("Error: " + e.message); }
+}
+</script>
+{% endblock %}

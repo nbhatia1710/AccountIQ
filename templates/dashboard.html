@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-4">
+  <div class="card">
+    <div class="kpi-label">Total Accounts</div>
+    <div class="kpi-value">{{ overview.total_accounts }}</div>
+    <div style="font-size:12px;color:var(--slate);">{{ overview.researched_accounts }} researched</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Qualified (Tier A &amp; B)</div>
+    <div class="kpi-value">{{ overview.qualified_accounts }}</div>
+    <div style="font-size:12px;color:var(--slate);">{{ overview.high_priority_accounts }} Tier A priority</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Avg Score / Confidence</div>
+    <div class="kpi-value">{{ overview.average_score }} <span style="font-size:15px;color:var(--slate);">/ {{ overview.average_confidence }}%</span></div>
+    <div style="font-size:12px;color:var(--slate);">Deterministic Python scoring</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Est. Weighted Pipeline</div>
+    <div class="kpi-value">{{ "{:,.0f}".format(overview.weighted_pipeline_value) }}</div>
+    <div style="font-size:12px;color:var(--slate);">Simulated / Estimated</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Priority Accounts (Top Scored)</h2>
+    <table>
+      <thead><tr><th>Company</th><th>Score</th><th>Tier</th><th>Confidence</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for row in top_accounts %}
+        <tr>
+          <td><a href="/accounts/{{ row.company.id }}" style="font-weight:600;color:var(--blue);text-decoration:none;">{{ row.company.company_name }}</a></td>
+          <td>{{ row.score.total_score }}</td>
+          <td><span class="badge badge-{{ row.score.tier|lower }}">Tier {{ row.score.tier }}</span></td>
+          <td>{{ row.score.confidence_score }}%</td>
+          <td><a class="btn btn-secondary btn-sm" href="/accounts/{{ row.company.id }}">Inspect</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Recent Business Signals</h2>
+    <table>
+      <thead><tr><th>Company</th><th>Category</th><th>Signal</th><th>Strength</th></tr></thead>
+      <tbody>
+        {% for sig in recent_signals %}
+        <tr>
+          <td><a href="/accounts/{{ sig.company_id }}" style="color:var(--blue);text-decoration:none;">{{ sig.company.company_name }}</a></td>
+          <td><span class="badge">{{ sig.signal_category }}</span></td>
+          <td>{{ sig.signal_title }}</td>
+          <td>{{ sig.signal_strength }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

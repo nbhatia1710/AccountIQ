@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h2 style="margin-bottom:4px;">{{ company.company_name }} <span class="badge">{{ company.provenance }}</span></h2>
+      <div style="color:var(--slate);font-size:13px;">{{ company.legal_entity_name or '' }} | {{ company.subindustry or company.industry }} | {{ company.headquarters or 'Unknown HQ' }}</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary" onclick="runDemoResearch({{ company.id }})">Refresh Research</button>
+      <button class="btn" onclick="generateReport({{ company.id }})">Download PDF Brief</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">Overview &amp; Score</button>
+  <button class="tab-btn" data-tab="tab-evidence" onclick="switchTab('tab-evidence')">Evidence ({{ evidence|length }})</button>
+  <button class="tab-btn" data-tab="tab-signals" onclick="switchTab('tab-signals')">Signals ({{ signals|length }})</button>
+  <button class="tab-btn" data-tab="tab-strategy" onclick="switchTab('tab-strategy')">Sales Strategy</button>
+  <button class="tab-btn" data-tab="tab-outreach" onclick="switchTab('tab-outreach')">Outreach ({{ outreach|length }})</button>
+</div>
+
+<div id="tab-overview" class="tab-panel active">
+  <div class="grid-2">
+    <div class="card">
+      <h3>Account Score Breakdown</h3>
+      {% if score %}
+      <p><strong>Total Score:</strong> {{ score.total_score }}/100 (<span class="badge badge-{{ score.tier|lower }}">Tier {{ score.tier }}</span>) | <strong>Confidence:</strong> {{ score.confidence_score }}%</p>
+      <table style="margin-top:10px;">
+        <tr><td>ICP Fit (30%)</td><td><strong>{{ score.icp_fit_score }}</strong></td><td>{{ score.dimension_explanations.get('icp_fit', '') }}</td></tr>
+        <tr><td>Pain Alignment (25%)</td><td><strong>{{ score.pain_alignment_score }}</strong></td><td>{{ score.dimension_explanations.get('pain_alignment', '') }}</td></tr>
+        <tr><td>Buying Intent (20%)</td><td><strong>{{ score.buying_intent_score }}</strong></td><td>{{ score.dimension_explanations.get('buying_intent', '') }}</td></tr>
+        <tr><td>Urgency (15%)</td><td><strong>{{ score.urgency_score }}</strong></td><td>{{ score.dimension_explanations.get('urgency', '') }}</td></tr>
+        <tr><td>Commercial Potential (10%, Est.)</td><td><strong>{{ score.commercial_potential_score }}</strong></td><td>{{ score.dimension_explanations.get('commercial_potential', '') }}</td></tr>
+      </table>
+      {% else %}<p>Not yet scored.</p>{% endif %}
+    </div>
+    <div class="card">
+      <h3>Company Profile</h3>
+      <p>{{ company.company_description or 'No description available.' }}</p>
+      <p style="margin-top:8px;"><strong>Major Brands:</strong> {{ (company.major_brands or [])|join(', ') or 'N/A' }}</p>
+      <p><strong>Segments:</strong> {{ (company.business_segments or [])|join(', ') or 'N/A' }}</p>
+    </div>
+  </div>
+</div>
+
+<div id="tab-evidence" class="tab-panel">
+  <div class="card">
+    <h3>Verified &amp; Synthetic Evidence</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Claim</th><th>Category</th><th>Status</th><th>Confidence</th></tr></thead>
+      <tbody>
+        {% for ev in evidence %}
+        <tr><td>EV-{{ ev.id }}</td><td>{{ ev.claim }}</td><td>{{ ev.claim_category }}</td><td><span class="badge">{{ ev.verification_status }}</span></td><td>{{ ev.evidence_confidence }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="tab-signals" class="tab-panel">
+  <div class="card">
+    <h3>Business Signals Timeline</h3>
+    <table>
+      <thead><tr><th>Category</th><th>Title</th><th>Strength</th><th>Urgency</th><th>Next Action</th></tr></thead>
+      <tbody>
+        {% for sig in signals %}
+        <tr><td><span class="badge">{{ sig.signal_category }}</span></td><td>{{ sig.signal_title }}</td><td>{{ sig.signal_strength }}</td><td>{{ sig.urgency }}</td><td>{{ sig.suggested_next_action }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="tab-strategy" class="tab-panel">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>Sales Strategy Playbook</h3>
+      <button class="btn btn-secondary btn-sm" onclick="genStrategy({{ company.id }})">Regenerate Strategy</button>
+    </div>
+    {% if strategy %}
+    <p style="margin-top:10px;"><strong>Positioning:</strong> {{ strategy.positioning_statement }}</p>
+    <p style="margin-top:8px;"><strong>Next Best Action:</strong> {{ strategy.next_best_action }}</p>
+    <p style="margin-top:8px;"><strong>Discovery Questions:</strong></p>
+    <ul style="margin-left:20px;">{% for q in strategy.discovery_questions %}<li>{{ q }}</li>{% endfor %}</ul>
+    {% else %}<p>No strategy generated yet.</p>{% endif %}
+  </div>
+</div>
+
+<div id="tab-outreach" class="tab-panel">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>Outreach Messages</h3>
+      <button class="btn btn-sm" onclick="genOutreach({{ company.id }})">Generate New Outreach</button>
+    </div>
+    {% for m in outreach %}
+    <div style="border:1px solid var(--border);border-radius:6px;padding:12px;margin-top:12px;">
+      <div><strong>{{ m.outreach_type }}</strong> ({{ m.persona_role }}) | Quality Score: <strong>{{ m.quality_score }}/100</strong></div>
+      <div style="margin-top:6px;"><strong>Subject:</strong> {{ m.subject_line or '-' }}</div>
+      <pre style="white-space:pre-wrap;font-family:inherit;margin-top:6px;background:#f8fafc;padding:10px;border-radius:4px;">{{ m.body }}</pre>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function genStrategy(id) {
+  await apiPost(`/api/accounts/${id}/strategy/generate`);
+  showToast("Strategy generated.");
+  setTimeout(() => location.reload(), 500);
+}
+async function genOutreach(id) {
+  await apiPost(`/api/accounts/${id}/outreach/generate`);
+  showToast("Outreach generated.");
+  setTimeout(() => location.reload(), 500);
+}
+</script>
+{% endblock %}

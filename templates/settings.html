@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Operating Mode &amp; Provider Configuration</h2>
+  <table>
+    <tr><td>Current Operating Mode</td><td><span class="badge badge-demo">{{ settings_data.operating_mode|upper }}</span></td></tr>
+    <tr><td>Ollama Base URL</td><td>{{ settings_data.ollama_base_url }} ({{ settings_data.ollama_model }})</td></tr>
+    <tr><td>Live AI Model</td><td>{{ settings_data.live_ai_model }}</td></tr>
+    <tr><td>Live AI Key Configured</td><td>{{ 'Yes' if settings_data.live_ai_configured else 'No (Demo Mode safe)' }}</td></tr>
+    <tr><td>Research Max Articles</td><td>{{ settings_data.research_max_articles }}</td></tr>
+    <tr><td>Research Timeout (s)</td><td>{{ settings_data.research_timeout_seconds }}</td></tr>
+  </table>
+</div>
+{% endblock %}

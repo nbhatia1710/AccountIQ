@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Active Campaigns</h2>
+  <table>
+    <thead><tr><th>Campaign</th><th>Target Tier</th><th>Status</th><th>Description</th></tr></thead>
+    <tbody>
+      {% for c in campaigns %}
+      <tr><td><strong>{{ c.name }}</strong></td><td>Tier {{ c.target_tier or '-' }}</td><td><span class="badge badge-teal">{{ c.status }}</span></td><td>{{ c.description or '-' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Pipeline Accounts</h2>
+  <table>
+    <thead><tr><th>Campaign</th><th>Company</th><th>Current Stage</th><th>Update Stage</th></tr></thead>
+    <tbody>
+      {% for link in links %}
+      <tr>
+        <td>{{ link.campaign.name }}</td>
+        <td><a href="/accounts/{{ link.company_id }}" style="color:var(--blue);text-decoration:none;">{{ link.company.company_name }}</a></td>
+        <td><span class="badge">{{ link.current_stage }}</span></td>
+        <td>
+          <select onchange="updateStage({{ link.campaign_id }}, {{ link.company_id }}, this.value)">
+            {% for st in stages %}
+            <option value="{{ st }}" {% if st == link.current_stage %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function updateStage(campaignId, companyId, newStage) {
+  await apiPost(`/api/campaigns/${campaignId}/stage`, { company_id: companyId, new_stage: newStage });
+  showToast("Pipeline stage updated.");
+  setTimeout(() => location.reload(), 400);
+}
+</script>
+{% endblock %}

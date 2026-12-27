@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Outreach Studio</h2>
+  <form onsubmit="event.preventDefault(); createOutreach(this);" class="form-row">
+    <select name="company_id" required>
+      {% for c in companies %}<option value="{{ c.id }}">{{ c.company_name }}</option>{% endfor %}
+    </select>
+    <select name="persona_role">
+      <option>Supply Chain Director</option>
+      <option>Chief Operating Officer</option>
+      <option>Head of Procurement</option>
+      <option>Chief Information Officer</option>
+    </select>
+    <select name="outreach_type">
+      <option>Initial cold email</option>
+      <option>Short executive email</option>
+      <option>LinkedIn connection request</option>
+    </select>
+    <button class="btn" type="submit">Generate Outreach</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Recent Generated Outreach</h2>
+  {% for m in messages %}
+  <div style="border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;">
+      <strong>{{ m.company.company_name }} — {{ m.outreach_type }} ({{ m.persona_role }})</strong>
+      <span class="badge badge-teal">Quality: {{ m.quality_score }}/100</span>
+    </div>
+    <div style="margin-top:6px;"><strong>Subject:</strong> {{ m.subject_line or '-' }}</div>
+    <pre style="white-space:pre-wrap;font-family:inherit;margin-top:6px;background:#f8fafc;padding:10px;border-radius:4px;">{{ m.body }}</pre>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function createOutreach(form) {
+  const fd = new FormData(form);
+  const cid = fd.get("company_id");
+  const params = new URLSearchParams({ persona_role: fd.get("persona_role"), outreach_type: fd.get("outreach_type") });
+  await apiPost(`/api/accounts/${cid}/outreach/generate?${params.toString()}`);
+  showToast("Outreach generated.");
+  setTimeout(() => location.reload(), 500);
+}
+</script>
+{% endblock %}

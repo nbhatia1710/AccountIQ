@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }} | AccountIQ</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Account<span>IQ</span></div>
+    <a class="nav-link {% if active_nav == 'overview' %}active{% endif %}" href="/">Overview</a>
+    <a class="nav-link {% if active_nav == 'accounts' %}active{% endif %}" href="/accounts">Accounts</a>
+    <a class="nav-link {% if active_nav == 'research' %}active{% endif %}" href="/research">Research Center</a>
+    <a class="nav-link {% if active_nav == 'icp' %}active{% endif %}" href="/icp">ICP Builder</a>
+    <a class="nav-link {% if active_nav == 'matrix' %}active{% endif %}" href="/matrix">Opportunity Matrix</a>
+    <a class="nav-link {% if active_nav == 'signals' %}active{% endif %}" href="/signals">Business Signals</a>
+    <a class="nav-link {% if active_nav == 'outreach' %}active{% endif %}" href="/outreach">Outreach Studio</a>
+    <a class="nav-link {% if active_nav == 'campaigns' %}active{% endif %}" href="/campaigns">Campaigns</a>
+    <a class="nav-link {% if active_nav == 'analytics' %}active{% endif %}" href="/analytics">Analytics</a>
+    <a class="nav-link {% if active_nav == 'reports' %}active{% endif %}" href="/reports">Reports</a>
+    <a class="nav-link {% if active_nav == 'settings' %}active{% endif %}" href="/settings">Settings</a>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <h1>{{ page_title }}</h1>
+      <div class="topbar-meta">
+        <span class="badge badge-teal">Profile: {{ active_profile.seller_company_name if active_profile else 'None' }}</span>
+        <span class="badge badge-demo">Mode: {{ operating_mode|upper }}</span>
+        <a class="btn btn-secondary btn-sm" href="/docs" target="_blank">API Docs</a>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

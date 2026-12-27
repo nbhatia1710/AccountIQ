@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Generate Account Intelligence PDF</h2>
+  <form onsubmit="event.preventDefault(); generateReport(this.company_id.value);" class="form-row">
+    <select name="company_id" required>
+      {% for c in companies %}<option value="{{ c.id }}">{{ c.company_name }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Generate &amp; Download PDF</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Generated Reports</h2>
+  <table>
+    <thead><tr><th>Title</th><th>Type</th><th>Provenance</th><th>Created</th><th>Download</th></tr></thead>
+    <tbody>
+      {% for r in reports %}
+      <tr>
+        <td>{{ r.title }}</td>
+        <td>{{ r.report_type }}</td>
+        <td><span class="badge">{{ r.provenance }}</span></td>
+        <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '-' }}</td>
+        <td><a class="btn btn-secondary btn-sm" href="/api/reports/{{ r.id }}/download" target="_blank">Download PDF</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

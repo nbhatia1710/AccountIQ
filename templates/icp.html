@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Seller Profiles</h2>
+  <table>
+    <thead><tr><th>Seller</th><th>Product</th><th>Industries</th><th>Geographies</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for p in profiles %}
+      <tr>
+        <td><strong>{{ p.seller_company_name }}</strong></td>
+        <td>{{ p.product_name }}</td>
+        <td>{{ (p.target_industries or [])|join(', ') }}</td>
+        <td>{{ (p.target_geographies or [])|join(', ') }}</td>
+        <td>{% if p.is_active %}<span class="badge badge-teal">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
+        <td>
+          {% if not p.is_active %}
+          <button class="btn btn-sm" onclick="activateProfile({{ p.id }})">Activate &amp; Rescore</button>
+          {% else %}-{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if scoring_config %}
+<div class="card">
+  <h2>Active Scoring Weights (Must Total 100%)</h2>
+  <p style="font-size:13px;color:var(--slate);margin-bottom:10px;">
+    ICP Fit: {{ (scoring_config.weight_icp_fit * 100)|round(0) }}% |
+    Pain Alignment: {{ (scoring_config.weight_pain_alignment * 100)|round(0) }}% |
+    Buying Intent: {{ (scoring_config.weight_buying_intent * 100)|round(0) }}% |
+    Urgency: {{ (scoring_config.weight_urgency * 100)|round(0) }}% |
+    Commercial Potential: {{ (scoring_config.weight_commercial_potential * 100)|round(0) }}%
+  </p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+async function activateProfile(id) {
+  showToast("Activating profile and rescoring accounts...");
+  await apiPost(`/api/profiles/${id}/activate`);
+  showToast("Profile activated.");
+  setTimeout(() => location.reload(), 600);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Detected Business Signals</h2>
+  <table>
+    <thead><tr><th>Company</th><th>Category</th><th>Signal Title</th><th>Strength</th><th>Urgency</th><th>Confidence</th></tr></thead>
+    <tbody>
+      {% for s in signals %}
+      <tr>
+        <td><a href="/accounts/{{ s.company_id }}" style="color:var(--blue);text-decoration:none;">{{ s.company.company_name }}</a></td>
+        <td><span class="badge">{{ s.signal_category }}</span></td>
+        <td>{{ s.signal_title }}</td>
+        <td>{{ s.signal_strength }}</td>
+        <td>{{ s.urgency }}</td>
+        <td>{{ s.confidence }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

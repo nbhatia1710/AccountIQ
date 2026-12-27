@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Account Opportunity Matrix (ICP Fit vs. Buying Intent)</h2>
+  <p style="font-size:12px;color:var(--slate);margin-bottom:12px;">Quadrant thresholds: X = 60 (ICP Fit), Y = 60 (Buying Intent). Click any account dot to open its detail page.</p>
+  <svg viewBox="0 0 700 420" style="width:100%;max-width:780px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;">
+    <!-- Quadrant lines -->
+    <line x1="420" y1="20" x2="420" y2="380" stroke="#94a3b8" stroke-dasharray="4"/>
+    <line x1="40" y1="164" x2="680" y2="164" stroke="#94a3b8" stroke-dasharray="4"/>
+    <text x="540" y="40" font-size="12" fill="#0f766e" font-weight="bold">TARGET NOW</text>
+    <text x="540" y="365" font-size="12" fill="#1e40af" font-weight="bold">NURTURE</text>
+    <text x="55" y="40" font-size="12" fill="#b45309" font-weight="bold">INVESTIGATE</text>
+    <text x="55" y="365" font-size="12" fill="#64748b" font-weight="bold">DEPRIORITIZE</text>
+    {% for pt in points %}
+    {% set cx = 40 + (pt.icp_fit / 100.0) * 640 %}
+    {% set cy = 380 - (pt.buying_intent / 100.0) * 360 %}
+    <a href="/accounts/{{ pt.id }}">
+      <circle cx="{{ cx }}" cy="{{ cy }}" r="7" fill="{% if pt.tier == 'A' %}#16a34a{% elif pt.tier == 'B' %}#2563eb{% else %}#d97706{% endif %}" opacity="0.85">
+        <title>{{ pt.name }} | Score: {{ pt.total_score }} (Tier {{ pt.tier }}) | Fit: {{ pt.icp_fit }} | Intent: {{ pt.buying_intent }}</title>
+      </circle>
+    </a>
+    {% endfor %}
+  </svg>
+</div>
+{% endblock %}
